@@ -1,0 +1,12 @@
+
+{
+  "name": "CASH Business",
+  "short_name": "CASH",
+  "description": "Business Management System",
+  "start_url": "/Cash/",
+  "scope": "/Cash/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f9",
+  "theme_color": "#101827"
+}
