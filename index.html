@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>CASH Business</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#101827;color:white;padding:22px 18px}
+header h1{margin:0;font-size:27px;letter-spacing:2px}
+header p{margin:5px 0 0;color:#aab5c5;font-size:13px}
+nav{display:flex;overflow-x:auto;background:#fff;padding:10px;gap:7px;position:sticky;top:0;z-index:5}
+nav button{border:0;background:#edf0f5;padding:11px 14px;border-radius:9px;white-space:nowrap;font-weight:bold;color:#344054}
+nav button.active{background:#101827;color:white}
+main{padding:15px;max-width:700px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:20px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:white;padding:16px;border-radius:13px;box-shadow:0 2px 8px #00000008}
+.card small{color:#778196}
+.card strong{display:block;font-size:20px;margin-top:9px}
+.green{color:#15945b}
+.blue{color:#2875d9}
+form,.panel{background:white;padding:16px;border-radius:13px;margin:12px 0}
+input,select{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #dce1e9;border-radius:8px;font-size:15px;background:white}
+label{font-size:13px;font-weight:bold}
+.primary{background:#101827;color:white;border:0;padding:13px;border-radius:9px;width:100%;font-size:15px;font-weight:bold}
+.item{background:white;padding:14px;border-radius:10px;margin:9px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item small{color:#778196}
+.danger{border:0;background:#ffeded;color:#d33;padding:8px;border-radius:7px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #eee}
+.empty{text-align:center;color:#8992a2;padding:25px}
+footer{text-align:center;color:#929aaa;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>CASH.</h1>
+<p>BUSINESS MANAGEMENT SYSTEM</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Dashboard</button>
+<button onclick="showPage('products',this)">Bidhaa</button>
+<button onclick="showPage('sales',this)">Mauzo</button>
+<button onclick="showPage('expenses',this)">Matumizi</button>
+<button onclick="showPage('history',this)">Historia</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card"><small>Jumla ya mauzo</small><strong class="blue" id="totalSales">0</strong></div>
+<div class="card"><small>Jumla ya matumizi</small><strong id="totalExpenses">0</strong></div>
+<div class="card"><small>Faida halisi</small><strong class="green" id="totalProfit">0</strong></div>
+<div class="card"><small>Bidhaa zilizopo</small><strong id="totalStock">0</strong></div>
+</div>
+<div class="panel">
+<h3>Muhtasari wa biashara</h3>
+<p>Idadi ya bidhaa: <b id="productCount">0</b></p>
+<p>Idadi ya mauzo: <b id="saleCount">0</b></p>
+<p>Idadi ya matumizi: <b id="expenseCount">0</b></p>
+</div>
+</section>
+
+<section id="products" class="page">
+<h2>Usimamizi wa bidhaa</h2>
+<form id="productForm">
+<label>Jina la bidhaa</label>
+<input id="pname" placeholder="Mfano: Viatu" required>
+<label>Bei ya kununua (TZS)</label>
+<input id="pcost" type="number" min="0" placeholder="5000" required>
+<label>Bei ya kuuza (TZS)</label>
+<input id="pprice" type="number" min="1" placeholder="8000" required>
+<label>Idadi ya stock</label>
+<input id="pqty" type="number" min="0" placeholder="20" required>
+<button class="primary">Hifadhi bidhaa</button>
+</form>
+<h3>Bidhaa zako</h3>
+<div id="productList"></div>
+</section>
+
+<section id="sales" class="page">
+<h2>Rekodi mauzo</h2>
+<form id="saleForm">
+<label>Chagua bidhaa</label>
+<select id="saleProduct" required></select>
+<label>Idadi iliyouzwa</label>
+<input id="saleQty" type="number" min="1" value="1" required>
+<button class="primary">Hifadhi mauzo</button>
+</form>
+<div class="panel">
+<small>Thamani ya mauzo huhesabiwa moja kwa moja kwa kutumia bei ya kuuza ya bidhaa.</small>
+</div>
+</section>
+
+<section id="expenses" class="page">
+<h2>Matumizi ya biashara</h2>
+<form id="expenseForm">
+<label>Aina ya matumizi</label>
+<input id="expenseName" placeholder="Mfano: Usafiri, Kodi" required>
+<label>Kiasi (TZS)</label>
+<input id="expenseAmount" type="number" min="1" required>
+<button class="primary">Hifadhi matumizi</button>
+</form>
+<div id="expenseList"></div>
+</section>
+
+<section id="history" class="page">
+<h2>Historia ya mauzo</h2>
+<div id="salesHistory"></div>
+<h2>Historia ya matumizi</h2>
+<div id="expenseHistory"></div>
+</section>
+
+</main>
+<footer>CASH Business © 2026</footer>
+
+<script>
+const load=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
+let products=load("cash_products");
+let sales=load("cash_sales");
+let expenses=load("cash_expenses");
+
+const save=()=>{
+localStorage.setItem("cash_products",JSON.stringify(products));
+localStorage.setItem("cash_sales",JSON.stringify(sales));
+localStorage.setItem("cash_expenses",JSON.stringify(expenses));
+render();
+};
+
+const money=n=>"TZS "+Number(n).toLocaleString("en-US");
+
+function showPage(id,btn){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+btn.classList.add("active");
+}
+
+document.getElementById("productForm").onsubmit=e=>{
+e.preventDefault();
+let cost=Number(pcost.value),price=Number(pprice.value),qty=Number(pqty.value);
+if(price<cost){alert("Bei ya kuuza haiwezi kuwa chini ya gharama ya kununua.");return;}
+products.push({id:Date.now(),name:pname.value,cost,price,qty});
+e.target.reset();
+save();
+alert("Bidhaa imehifadhiwa!");
+};
+
+document.getElementById("saleForm").onsubmit=e=>{
+e.preventDefault();
+let id=Number(saleProduct.value);
+let p=products.find(x=>x.id===id);
+let qty=Number(saleQty.value);
+if(!p){alert("Tafadhali ongeza bidhaa kwanza.");return;}
+if(qty<1||qty>p.qty){alert("Stock haitoshi!");return;}
+sales.push({name:p.name,qty,price:p.price,cost:p.cost,total:qty*p.price,profit:qty*(p.price-p.cost),date:new Date().toLocaleString()});
+p.qty-=qty;
+e.target.reset();
+save();
+alert("Mauzo yamehifadhiwa!");
+};
+
+document.getElementById("expenseForm").onsubmit=e=>{
+e.preventDefault();
+expenses.push({name:expenseName.value,amount:Number(expenseAmount.value),date:new Date().toLocaleString()});
+e.target.reset();
+save();
+alert("Matumizi yamehifadhiwa!");
+};
+
+function render(){
+let totalSales=sales.reduce((a,b)=>a+b.total,0);
+let totalExpenses=expenses.reduce((a,b)=>a+b.amount,0);
+let gross=sales.reduce((a,b)=>a+b.profit,0);
+let profit=gross-totalExpenses;
+
+document.getElementById("totalSales").textContent=money(totalSales);
+document.getElementById("totalExpenses").textContent=money(totalExpenses);
+document.getElementById("totalProfit").textContent=money(profit);
+document.getElementById("totalStock").textContent=products.reduce((a,b)=>a+b.qty,0);
+document.getElementById("productCount").textContent=products.length;
+document.getElementById("saleCount").textContent=sales.length;
+document.getElementById("expenseCount").textContent=expenses.length;
+
+document.getElementById("productList").innerHTML=products.length?products.map(p=>`
+<div class="item"><div><b>${escapeHTML(p.name)}</b><br><small>Stock: ${p.qty} | Nunua: ${money(p.cost)} | Uza: ${money(p.price)}</small></div>
+<button class="danger" onclick="deleteProduct(${p.id})">Futa</button></div>`).join(""):'<div class="empty">Hakuna bidhaa bado.</div>';
+
+document.getElementById("saleProduct").innerHTML='<option value="">Chagua bidhaa</option>'+products.filter(p=>p.qty>0).map(p=>`<option value="${p.id}">${escapeHTML(p.name)} - ${money(p.price)} (Stock ${p.qty})</option>`).join("");
+
+document.getElementById("expenseList").innerHTML=expenses.slice().reverse().map(x=>`<div class="item"><div><b>${escapeHTML(x.name)}</b><br><small>${x.date}</small></div><b>${money(x.amount)}</b></div>`).join("")||'<div class="empty">Hakuna matumizi.</div>';
+
+document.getElementById("salesHistory").innerHTML=sales.slice().reverse().map(x=>`<div class="item"><div><b>${escapeHTML(x.name)}</b><br><small>${x.qty} × ${money(x.price)}<br>${x.date}</small></div><b>${money(x.total)}</b></div>`).join("")||'<div class="empty">Hakuna mauzo.</div>';
+
+document.getElementById("expenseHistory").innerHTML=expenses.slice().reverse().map(x=>`<div class="item"><div><b>${escapeHTML(x.name)}</b><br><small>${x.date}</small></div><b>${money(x.amount)}</b></div>`).join("")||'<div class="empty">Hakuna matumizi.</div>';
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function deleteProduct(id){
+if(confirm("Una uhakika unataka kufuta bidhaa hii?")){
+products=products.filter(p=>p.id!==id);
+save();
+}
+}
+
+render();
+</script>
+</body>
+</html>
