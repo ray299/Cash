@@ -218,6 +218,15 @@ save();
 }
 
 render();
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("CASH Offline Ready"))
+      .catch(error => console.log(error));
+  });
+}
+</script>
 </script>
 </body>
 </html>
