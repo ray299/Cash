@@ -218,7 +218,7 @@ save();
 }
 
 render();
-  <script>
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js")
@@ -226,7 +226,6 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.log(error));
   });
 }
-</script>
 </script>
 </body>
 </html>
